@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060b1a">
+<title>ResQlink · Offline Survival Network</title>
+<style>
+:root{--bg:#060b1a;--card:#0d1630;--line:#26335a;--gold:#d4af6a;--ink:#f4efe4;--mut:#9aa3b5;--red:#e5533d;--teal:#40b8a8;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f6f2e8;--card:#fff;--line:#d9cfb8;--gold:#8a6a1f;--ink:#14182b;--mut:#5b6275;color-scheme:light}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+h1{margin:0;font:700 20px Georgia,serif;letter-spacing:.5px}h1 i{color:var(--gold)}
+h2{font:700 22px Georgia,serif;margin:6px 0 4px}h3{margin:0 0 6px;font:700 16px Georgia,serif;color:var(--gold)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;font-size:11px}.chips span{border:1px solid var(--line);border-radius:99px;padding:2px 9px;color:var(--mut)}.ok{color:var(--teal)!important;border-color:var(--teal)!important}.bad{color:var(--red)!important;border-color:var(--red)!important}
+main{padding:14px 16px calc(90px + env(safe-area-inset-bottom,0px))}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+p,.m{color:var(--mut);margin:4px 0}
+button,.btn{font:600 14px system-ui;border:1px solid var(--gold);background:transparent;color:var(--gold);border-radius:10px;padding:9px 13px;margin:3px 4px 3px 0;text-decoration:none;display:inline-block}
+.pri{background:var(--gold);color:#111}
+input,textarea{width:100%;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;margin:4px 0}
+#sb{width:210px;height:210px;border-radius:50%;border:0;margin:22px auto;display:block;background:radial-gradient(circle,#f0654d,#b3301f);color:#fff;font:800 46px Georgia,serif;box-shadow:0 0 0 14px #e5533d33,0 0 0 30px #e5533d1a}
+#sb.run{animation:pl 1s infinite}@keyframes pl{50%{box-shadow:0 0 0 24px #e5533d44,0 0 0 50px #e5533d1a}}
+#fo{position:fixed;inset:0;background:#fff;z-index:9;display:none;pointer-events:none}body.fl #fo{display:block}
+#stop{position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:20;display:none;background:#111;color:#fff;border:2px solid var(--red);padding:16px;font-size:17px}
+body.run #stop{display:block}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:8;display:flex;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;border-radius:0;margin:0;padding:12px 2px;color:var(--mut);font-size:12px}nav button.on{color:var(--gold);box-shadow:inset 0 2px var(--gold)}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.big{font:700 28px Georgia,serif;color:var(--gold)}
+ol{margin:6px 0 0;padding-left:20px}li{margin:4px 0}
+#ban{display:none;background:var(--teal);color:#021;padding:10px 16px;font-weight:600}
+</style></head><body>
+<div id="fo"></div>
+<header><h1>ResQ<i>link</i></h1><div class="chips"><span id="cn">net</span><span id="cg">gps</span><span id="cb">bat</span></div></header>
+<div id="ban"></div>
+<main>
+<section id="sos" class="on">
+<h2>Emergency beacon</h2><p class="m">Works in Airplane Mode. Tap, hold the phone up, and keep it visible.</p>
+<button id="sb">SOS</button>
+<div class="card"><h3>What it does</h3><p>Flashes the screen and torch in Morse (· · · — — — · · ·), sounds a loud rescue whistle, vibrates, and keeps the screen awake.</p>
+<label><input type="checkbox" id="oS" checked style="width:auto"> Siren</label> &nbsp; <label><input type="checkbox" id="oF" checked style="width:auto"> Flash</label> &nbsp; <label><input type="checkbox" id="oV" checked style="width:auto"> Vibrate</label></div>
+<div class="card"><div class="row"><div><h3>My location</h3><div id="loc" class="m">Waiting for GPS…</div></div><button id="cp">Copy</button></div>
+<p>GPS works without internet. Save your location before a signal drops.</p></div>
+</section>
+
+<section id="aid"><h2>Survival &amp; first‑aid hub</h2><p class="m">Stored on this phone. Call 112 whenever you can.</p>
+<input id="q" placeholder="Search: snake, flood, CPR, burn, water…"><div id="al"></div></section>
+
+<section id="zn"><h2>Helplines &amp; safe zones</h2>
+<div class="card"><h3>Emergency numbers</h3>
+<a class="btn pri" href="tel:112">112 All‑in‑one</a><a class="btn" href="tel:108">108 Ambulance</a><a class="btn" href="tel:100">100 Police</a><a class="btn" href="tel:101">101 Fire</a><a class="btn" href="tel:1098">1098 Child</a>
+<p>Add your verified local numbers (NDRF, district control room) below so they stay available offline.</p>
+<div id="nl"></div><div class="row"><input id="nn" placeholder="Name" style="flex:1"><input id="np" placeholder="Number" inputmode="tel" style="flex:1"></div><button id="na">Save number</button></div>
+<div class="card"><h3>Safe‑zone compass</h3><p>Save shelters, hospitals or high ground <b>while standing there</b> or add them before a disaster. The distance and direction update live from GPS with no internet.</p>
+<div id="sl"></div><input id="sn" placeholder="Name this place, e.g. School shelter"><button class="pri" id="sa">Save my current spot</button></div>
+</section>
+
+<section id="ms"><h2>Message queue &amp; relay</h2><p class="m">Write once. It is saved with GPS and waits for any signal.</p>
+<div class="card"><textarea id="mt" rows="3" placeholder="I am safe / need water / 3 people on roof…"></textarea>
+<input id="mc" placeholder="Family or helper’s phone number (saved)" inputmode="tel">
+<button class="pri" id="mq">Save to queue</button><button id="m1">I am safe</button><button id="m2">Need rescue</button></div>
+<div id="ql"></div>
+<div class="card"><h3>Human Relay</h3><p>Share a relay code by Nearby Share or Bluetooth, even offline. Whoever gets signal first can forward it. Received a code? Paste it here.</p>
+<textarea id="ri" rows="2" placeholder="Paste RESQ1:… code"></textarea><button id="rb">Import &amp; carry it</button></div>
+</section>
+</main>
+<button id="stop">■ STOP BEACON</button>
+<nav><button class="on" data-t="sos">🆘<br>SOS</button><button data-t="aid">✚<br>Guides</button><button data-t="zn">📍<br>Zones</button><button data-t="ms">✉<br>Messages</button></nav>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem('echo_'+k))??d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem('echo_'+k,JSON.stringify(v))}catch(e){}};
+let pos=ld('pos',null),nums=ld('nums',[]),zones=ld('zones',[]),queue=ld('queue',[]);
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,section').forEach(e=>e.classList.remove('on'));b.classList.add('on');$('#'+b.dataset.t).classList.add('on');scrollTo(0,0)});
+// ---------- status ----------
+function net(){const o=navigator.onLine;$('#cn').textContent=o?'online':'offline';$('#cn').className=o?'ok':'bad'}
+addEventListener('online',()=>{net();pend()});addEventListener('offline',net);net();
+navigator.getBattery?.().then(b=>{const f=()=>{$('#cb').textContent='🔋'+Math.round(b.level*100)+'%';$('#cb').className=b.level<.2?'bad':''};f();b.onlevelchange=f}).catch(()=>{});
+// ---------- gps ----------
+function ago(t){const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m+' min ago'}
+function showLoc(){if(!pos){$('#loc').textContent='No fix yet. Go near a window or outdoors.';$('#cg').textContent='no gps';$('#cg').className='bad';return}
+$('#loc').innerHTML='<b>'+pos.la.toFixed(5)+', '+pos.lo.toFixed(5)+'</b><br>±'+Math.round(pos.ac||0)+' m · '+ago(pos.t);$('#cg').textContent='gps ok';$('#cg').className='ok'}
+navigator.geolocation?.watchPosition(p=>{pos={la:p.coords.latitude,lo:p.coords.longitude,ac:p.coords.accuracy,t:Date.now()};sv('pos',pos);showLoc();rz()},()=>showLoc(),{enableHighAccuracy:true,maximumAge:10000,timeout:20000});
+showLoc();setInterval(showLoc,30000);
+const mapl=()=>pos?'https://maps.google.com/?q='+pos.la+','+pos.lo:'';
+$('#cp').onclick=()=>{const t=pos?pos.la+','+pos.lo:'';navigator.clipboard?.writeText(t).then(()=>$('#cp').textContent='Copied ✓').catch(()=>{})};
+// ---------- SOS beacon ----------
+let on=false,tm,ac,osc,si,vt,wl,qi=0;const U=250;
+const seq=(()=>{const a=[];[[1,1,1],[3,3,3],[1,1,1]].forEach(l=>l.forEach((d,j)=>{a.push([1,d*U]);a.push([0,(j<2?1:3)*U])}));a[a.length-1][1]=7*U;return a})();
+function lamp(s){if($('#oF').checked)document.body.classList.toggle('fl',!!s);vt?.applyConstraints({advanced:[{torch:!!s}]}).catch(()=>{})}
+function step(){if(!on)return;const[s,d]=seq[qi++%seq.length];lamp(s);tm=setTimeout(step,d)}
+async function start(){on=true;qi=0;document.body.classList.add('run');$('#sb').classList.add('run');
+try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});vt=st.getVideoTracks()[0]}catch(e){}
+if($('#oS').checked)try{ac=new(window.AudioContext||webkitAudioContext)();osc=ac.createOscillator();const g=ac.createGain();osc.type='square';g.gain.value=.9;osc.connect(g);g.connect(ac.destination);osc.start();let f=0;si=setInterval(()=>{osc.frequency.value=(f=!f)?2900:3900},170)}catch(e){}
+if($('#oV').checked)navigator.vibrate?.([200,100,200,100,200,300,600,100,600,100,600,300,200,100,200,100,200,1000]);
+try{wl=await navigator.wakeLock?.request('screen')}catch(e){}
+step()}
+function stop(){on=false;clearTimeout(tm);clearInterval(si);try{osc?.stop();ac?.close()}catch(e){}
+lamp(0);vt?.stop();vt=null;navigator.vibrate?.(0);try{wl?.release()}catch(e){}
+document.body.classList.remove('run','fl');$('#sb').classList.remove('run')}
+$('#sb').onclick=()=>on?stop():start();$('#stop').onclick=stop;
+setInterval(()=>{if(on&&$('#oV').checked)navigator.vibrate?.([200,100,200,100,200,300,600,100,600,100,600,300,200,100,200,100,200,1000])},9000);
+// ---------- first aid ----------
+const AID=[
+['Flood: what to do now',['Move to the highest safe place. Do not wait for water to rise further.','Never walk or drive through moving water. About 15 cm can knock an adult down.','Switch off the mains if you can reach it dry. Stay away from fallen wires and wet appliances.','Drink only boiled or treated water. Boil at a rolling boil for 1 minute.','From a roof, signal with a bright cloth by day and this app’s beacon at night. Stay together.']],
+['CPR (adult, not breathing)',['Check response and breathing. Shout for help and call 112 if you can.','Lay the person on a firm surface. Place the heel of your hand on the centre of the chest.','Push hard and fast, about 5–6 cm deep, 100–120 times a minute. Let the chest rise fully.','If trained, give 2 rescue breaths after every 30 compressions. If not, keep pressing without stopping.','Continue until help arrives or the person starts breathing.']],
+['Snakebite',['Keep the person calm and still. Movement spreads venom faster.','Remove rings, watches and tight clothing near the bite.','Keep the bitten limb still, at about heart level. Mark the swelling edge with time.','Do NOT cut, suck, tie a tight band or apply ice or herbs.','Get to a hospital with anti‑venom urgently. Note the snake’s look if safe, but never catch it.']],
+['Severe bleeding',['Press firmly on the wound with a clean cloth or hand.','If blood soaks through, add more cloth on top. Do not remove the first layer.','Raise the limb if there is no suspected fracture.','Bandage firmly and keep the person lying down and warm.','Seek help urgently for deep or spurting wounds.']],
+['Burns',['Cool the burn under clean running water for 20 minutes.','Remove rings or tight items before swelling starts.','Cover loosely with clean non‑fluffy cloth or cling film.','No ice, butter, toothpaste or ointments.','Seek care for large, deep, face or hand burns.']],
+['Drowning rescue',['Do not jump in. Throw a rope, pole or floating object.','Once out, check breathing. If none, start CPR at once.','Turn to the side if vomiting. Remove wet clothes and keep warm.','Anyone who nearly drowned needs a medical check.']],
+['Electric shock',['Do not touch the person while they may be live.','Switch off power at the source, or push them away with dry wood.','Check breathing. Begin CPR if needed. Call 112.','Treat burns by cooling with water and covering.']],
+['Fracture',['Do not straighten the limb. Keep it still.','Splint with a stick or rolled newspaper above and below the break and pad it.','Check fingers or toes stay warm and pink. Loosen if tight.','Keep the person warm and get medical help.']],
+['Safe water &amp; power cut',['Boil water for 1 minute, or use chlorine tablets as per the label. Store covered.','Use torches, not candles. Keep fridge doors shut.','Never run a generator or burn charcoal indoors. Carbon monoxide kills silently.','Save battery: lower brightness, close apps, keep Airplane Mode on.']]];
+function ra(){const q=$('#q').value.toLowerCase();$('#al').innerHTML=AID.filter(a=>(a[0]+a[1].join(' ')).toLowerCase().includes(q)).map(a=>'<details class="card"><summary><b style="font:700 17px Georgia,serif">'+a[0]+'</b></summary><ol>'+a[1].map(s=>'<li>'+s+'</li>').join('')+'</ol></details>').join('')||'<p>No guide found.</p>'}
+$('#q').oninput=ra;ra();
+// ---------- zones ----------
+const D=['N','NE','E','SE','S','SW','W','NW'];
+function hav(a,b,c,d){const r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 12742000*Math.asin(Math.sqrt(h))}
+function brg(a,b,c,d){const r=Math.PI/180,y=Math.sin((d-b)*r)*Math.cos(c*r),x=Math.cos(a*r)*Math.sin(c*r)-Math.sin(a*r)*Math.cos(c*r)*Math.cos((d-b)*r);return(Math.atan2(y,x)/r+360)%360}
+function rz(){const l=zones.map((z,i)=>{let s='Save GPS to see distance';if(pos){const d=hav(pos.la,pos.lo,z.la,z.lo),b=brg(pos.la,pos.lo,z.la,z.lo);s=(d<1000?Math.round(d)+' m':(d/1000).toFixed(1)+' km')+' · head '+D[Math.round(b/45)%8]+' ('+Math.round(b)+'°)'}return{z,i,s,d:pos?hav(pos.la,pos.lo,z.la,z.lo):i}}).sort((a,b)=>a.d-b.d);
+$('#sl').innerHTML=l.map(o=>'<div class="row card"><div><b>'+esc(o.z.n)+'</b><div class="big" style="font-size:18px">'+o.s+'</div></div><button data-z="'+o.i+'">✕</button></div>').join('')||'<p>No places saved yet.</p>';
+$('#sl').querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{zones.splice(+b.dataset.z,1);sv('zones',zones);rz()});
+$('#nl').innerHTML=nums.map((n,i)=>'<a class="btn" href="tel:'+esc(n.p)+'">'+esc(n.n)+' '+esc(n.p)+'</a><button data-n="'+i+'">✕</button>').join('')}
+$('#sa').onclick=()=>{if(!pos)return alert('No GPS fix yet. Try outdoors.');zones.push({n:$('#sn').value||'Saved place',la:pos.la,lo:pos.lo});$('#sn').value='';sv('zones',zones);rz()};
+$('#na').onclick=()=>{if(!$('#np').value)return;nums.push({n:$('#nn').value||'Contact',p:$('#np').value.replace(/[^\d+]/g,'')});$('#nn').value=$('#np').value='';sv('nums',nums);rz();bn()};
+function bn(){$('#nl').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{nums.splice(+b.dataset.n,1);sv('nums',nums);rz();bn()})}rz();bn();
+// ---------- queue & relay ----------
+$('#mc').value=ld('contact','');$('#mc').onchange=()=>sv('contact',$('#mc').value);
+const txt=m=>'SOS via ResQlink: '+m.m+(m.la?' | GPS '+m.la.toFixed(5)+','+m.lo.toFixed(5)+' | https://maps.google.com/?q='+m.la+','+m.lo:'')+' | '+new Date(m.t).toLocaleString();
+const code=m=>'RESQ1:'+btoa(unescape(encodeURIComponent(JSON.stringify({m:m.m,la:m.la,lo:m.lo,t:m.t}))));
+function add(m,from){queue.unshift({m,la:pos?.la,lo:pos?.lo,t:Date.now(),from});sv('queue',queue);rq();pend()}
+$('#mq').onclick=()=>{const v=$('#mt').value.trim();if(!v)return;add(v);$('#mt').value=''};
+$('#m1').onclick=()=>add('I am safe.');$('#m2').onclick=()=>add('NEED RESCUE NOW.');
+function rq(){$('#ql').innerHTML=queue.map((m,i)=>{const n=($('#mc').value||'').replace(/[^\d+]/g,'');const t=encodeURIComponent(txt(m));
+return'<div class="card"><b>'+esc(m.m)+'</b>'+(m.from?' <span class="m">(relayed)</span>':'')+'<div class="m">'+new Date(m.t).toLocaleString()+(m.la?' · '+m.la.toFixed(4)+', '+m.lo.toFixed(4):' · no GPS')+'</div>'+
+'<a class="btn pri" href="sms:'+n+'?body='+t+'">SMS</a><a class="btn" href="https://wa.me/'+n.replace('+','')+'?text='+t+'">WhatsApp</a><button data-s="'+i+'">Share / Nearby</button><button data-d="'+i+'">✕</button></div>'}).join('')||'<p>Queue is empty.</p>';
+$('#ql').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const m=queue[+b.dataset.s],t=txt(m)+'\n'+code(m);navigator.share?navigator.share({text:t}).catch(()=>{}):navigator.clipboard?.writeText(t).then(()=>alert('Copied. Paste it into any app.'))});
+$('#ql').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{queue.splice(+b.dataset.d,1);sv('queue',queue);rq();pend()})}
+$('#rb').onclick=()=>{try{const s=$('#ri').value.trim().replace(/^[\s\S]*?(RESQ1:[A-Za-z0-9+/=]+)[\s\S]*$/,'$1').slice(6),o=JSON.parse(decodeURIComponent(escape(atob(s))));queue.unshift({m:o.m,la:o.la,lo:o.lo,t:o.t,from:1});sv('queue',queue);$('#ri').value='';rq();pend();alert('Carried. Forward it when you have signal.')}catch(e){alert('Not a valid relay code.')}};
+function pend(){const b=$('#ban');if(navigator.onLine&&queue.length){b.style.display='block';b.textContent='Signal is back. '+queue.length+' message(s) are waiting. Open Messages to send.'}else b.style.display='none'}
+rq();pend();
+</script></body></html>
